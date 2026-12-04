@@ -26,10 +26,9 @@ const MENU_STYLE = {
   }
 }
 
-function BoardBar({board}) {
+function BoardBar({ board }) {
   // const { board } = props
   // const board = props.board
-
 
   return (
     <Box sx={{
@@ -79,8 +78,8 @@ function BoardBar({board}) {
         />
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-        <Button 
-          variant="outlined" 
+        <Button
+          variant="outlined"
           startIcon={<PersonAddIcon />}
           sx={{
             color: 'white',

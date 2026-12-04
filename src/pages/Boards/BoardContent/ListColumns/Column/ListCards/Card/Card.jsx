@@ -28,8 +28,9 @@ function Card({ card }) {
       <CardContent sx={{ p: 1.5, '&:last-child': { p: 1.5 } }}>
         <Typography> {card?.title} </Typography>
       </CardContent>
-      {shoudShowCardActions() && 
-        <CardActions sx={{p: '0 4px 8px 4px'}}>
+      
+      {shoudShowCardActions() &&
+        <CardActions sx={{ p: '0 4px 8px 4px' }}>
           {!!card?.memberIds?.length && <Button startIcon={<GroupIcon />} size="small">{card?.memberIds?.length}</Button>}
           {/* <Button startIcon={<GroupIcon />} size="small">20</Button> */}
           {!!card?.comments?.length && <Button startIcon={<CommentIcon />} size="small">{card?.comments?.length}</Button>}
