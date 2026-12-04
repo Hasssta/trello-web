@@ -18,9 +18,24 @@ import Tooltip from '@mui/material/Tooltip'
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
 import AddCardIcon from '@mui/icons-material/AddCard'
 import DragHandleIcon from '@mui/icons-material/DragHandle'
+import { useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 
 import { mapOrder } from '~/utils/sorts.js'
 function Column({ column }) {
+
+  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ 
+    id: column._id,
+    data: { ... column }
+  })
+
+  const dndKitColumnStyles = {
+    // touchAction: 'none', // Dung cho sensor default dang PointerSensor
+    /* Nếu sử dụng CSS.Transform thì sẽ bị lỗi dạng stretch (Kéo col này sang col khác bị co lại theo kích thước thay vì giữ nguyên) */
+    transform: CSS.Translate.toString(transform),
+    transition
+  }
+
   const orderedCards = mapOrder(column?.cards, column?.cardOrderIds, '_id')
 
   const [anchorEl, setAnchorEl] = useState(null)
@@ -31,8 +46,13 @@ function Column({ column }) {
   const handleClose = () => {
     setAnchorEl(null)
   }
+
   return (
     <Box
+      ref={setNodeRef}
+      style={dndKitColumnStyles}
+      {...attributes}
+      {...listeners}
       sx={{
         maxWidth: '300px',
         minWidth: '300px',
