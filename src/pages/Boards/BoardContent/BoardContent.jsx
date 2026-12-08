@@ -22,7 +22,9 @@ import {
   getFirstCollision
 } from '@dnd-kit/core'
 
-import { cloneDeep } from 'lodash'
+import { cloneDeep, isEmpty } from 'lodash'
+
+import {generatePlaceholderCard} from '~/utils/formatters.js'
 
 const ACTIVE_DRAG_ITEM_TYPE = {
   COLUMN: 'ACTIVE_DRAG_ITEM_TYPE_COLUMN',
@@ -111,6 +113,11 @@ function BoardContent({ board }) {
         // Xoa card dang keo tha khoi column ban dau
         nextActiveColumn.cards = nextActiveColumn.cards.filter(card => card._id !== activeDraggingCardId)
 
+        // Them placeholder card neu column rong
+        if (isEmpty(nextActiveColumn.cards)) {
+          nextActiveColumn.cards = [generatePlaceholderCard(nextActiveColumn)]
+        }
+
         // Cap nhat lai cardOrderIds de chuan du lieu
         nextActiveColumn.cardOrderIds = nextActiveColumn.cards.map(card => card._id)
       }
@@ -193,6 +200,9 @@ function BoardContent({ board }) {
           // Xoa card dang keo tha khoi column ban dau
           nextActiveColumn.cards = nextActiveColumn.cards.filter(card => card._id !== activeDraggingCardId)
 
+          if (isEmpty(nextActiveColumn.cards)) {
+            nextActiveColumn.cards = [generatePlaceholderCard(nextActiveColumn)]
+          }
           // Cap nhat lai cardOrderIds de chuan du lieu
           nextActiveColumn.cardOrderIds = nextActiveColumn.cards.map(card => card._id)
         }
@@ -205,6 +215,9 @@ function BoardContent({ board }) {
           const rebuild_activeDraggingCardData = { ...activeDraggingCardData, columnId: nextOverColumn._id }
           // Them card dang keo tha vao column dich tai vi tri moi
           nextOverColumn.cards= nextOverColumn.cards.toSpliced(newCardIndex, 0, rebuild_activeDraggingCardData)
+
+          // Xoa card placeholder neu column khong con rong nua
+          nextOverColumn.cards = nextOverColumn.cards.filter(card => !card?.FE_PlaceholderCard)
 
           nextOverColumn.cardOrderIds = nextOverColumn.cards.map(card => card._id)
         }
@@ -278,6 +291,11 @@ function BoardContent({ board }) {
             // Xoa card dang keo tha khoi column ban dau
             nextActiveColumn.cards = nextActiveColumn.cards.filter(card => card._id !== activeDraggingCardId)
 
+            if (isEmpty(nextActiveColumn.cards)) {
+              nextActiveColumn.cards = [generatePlaceholderCard(nextActiveColumn)]
+            }
+
+
             // Cap nhat lai cardOrderIds de chuan du lieu
             nextActiveColumn.cardOrderIds = nextActiveColumn.cards.map(card => card._id)
           }
@@ -290,6 +308,9 @@ function BoardContent({ board }) {
             const rebuild_activeDraggingCardData = { ...activeDraggingCardData, columnId: nextOverColumn._id }
             // Them card dang keo tha vao column dich tai vi tri moi
             nextOverColumn.cards= nextOverColumn.cards.toSpliced(newCardIndex, 0, rebuild_activeDraggingCardData)
+
+            // Xoa card placeholder neu column khong con rong nua
+            nextOverColumn.cards = nextOverColumn.cards.filter(card => !card?.FE_PlaceholderCard)
 
             nextOverColumn.cardOrderIds = nextOverColumn.cards.map(card => card._id)
           }
