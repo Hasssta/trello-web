@@ -2,7 +2,7 @@ import ListColumns from './ListColumns/ListColumns.jsx'
 import Column from './ListColumns/Column/Column.jsx'
 import Card from './ListColumns/Column/ListCards/Card/Card.jsx'
 import { mapOrder } from '~/utils/sorts.js'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useRef } from 'react'
 
 import Box from '@mui/material/Box'
 import { arrayMove } from '@dnd-kit/sortable'
@@ -15,7 +15,11 @@ import {
   useSensors,
   DragOverlay,
   defaultDropAnimationSideEffects,
-  closestCorners
+  closestCorners,
+  closestCenter,
+  pointerWithin,
+  rectIntersection,
+  getFirstCollision
 } from '@dnd-kit/core'
 
 import { cloneDeep } from 'lodash'
@@ -61,6 +65,9 @@ function BoardContent({ board }) {
   const [activeDragItemType, setActiveDragItemType] = useState(null)
   const [activeDragItemData, setActiveDragItemData] = useState(null)
   const [oldColumnWhenDraggingCard, setOldColumnWhenDraggingCard] = useState(null)
+
+  // Diem va cham cuoi cung - xu li thuat toan phat hien va cham
+  const lastOverId = useRef(null)
 
   useEffect(() => {
     setOrderedColumns(mapOrder(board?.columns, board?.columnOrderIds, '_id'))
@@ -370,20 +377,50 @@ function BoardContent({ board }) {
     sideEffects: defaultDropAnimationSideEffects({ styles: { active: { opacity: '0.5' } } })
   }
 
-  // chung ta se custom lai chien luoc 7 thuat toan phat hien va cham toi uu cho viec keo tha card qua lai giua cac column khac nhau, tranh bi bug flickering + sai lech du lieu
-  const collisionDetectionStrategy = useCallback(() => {
+  // chung ta se custom lai chien luoc / thuat toan phat hien va cham toi uu cho viec keo tha card qua lai giua cac column khac nhau, tranh bi bug flickering + sai lech du lieu
+  const collisionDetectionStrategy = useCallback((args) => {
+    if (activeDragItemType === ACTIVE_DRAG_ITEM_TYPE.COLUMN) {
+      return closestCorners( { ...args} )
+    }
 
-  }, [])
+    const pointerIntersections = pointerWithin(args)
+
+    if (!pointerIntersections?.length) return
+
+    // const intersections = !!pointerIntersections?.length 
+    //   ? pointerIntersections 
+    //   : rectIntersection(args)
+    // hoac ta co the dung const intersections = pointerIntersections.length > 0 ? pointerIntersections : rectIntersection(args)
+
+    let overId = getFirstCollision(pointerIntersections, 'id')
+    if (overId) {
+      // Neu over la column thi se tim toi cardId gan nhat trong khu vuc va cham do dua vao thuat toan phat hien va cham closestCenter hoac closestCorners. Tuy nhien thi dung closestCenter se muot hon
+
+      const checkColumn = orderedColumns.find(column => column._id === overId)
+
+      if (checkColumn) {
+        overId = closestCorners({
+          ...args,
+          droppableContainers: args.droppableContainers.filter(container => {
+            (container.id !== overId && checkColumn) && (checkColumn?.cardOrderIds?.includes(container.id))})
+        })[0]?.id
+      }
+      lastOverId.current = overId
+      return [{ 'id': overId }]
+    }
+    // Neu overId la null thi ta se tra ve mang trong de tranh crash trang
+    return lastOverId.current ? [{ 'id': lastOverId.current }] : []
+  }, [activeDragItemType, orderedColumns])
 
   return (
     <DndContext
       sensors={sensors}
       // Thuat toan phat hien pha cham, khong co no thi card voi cover lon se khong keo qua Column khac duoc vi luc nay no bi conflict giua card va column, va ta dung closetCorners thay vi closestCenter
       // Neu chi dung closestCorners thi se bi bug flickering + sai lech du lieu
-      collisionDetection={closestCorners}
+      // collisionDetection={closestCorners}
 
       // tu custom thuat toan nang cao phat hien va cham
-      // collisionDetection={collisionDetectionStrategy}
+      collisionDetection={collisionDetectionStrategy}
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
