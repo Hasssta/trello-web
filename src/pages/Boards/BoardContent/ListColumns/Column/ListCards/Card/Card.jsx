@@ -8,17 +8,42 @@ import GroupIcon from '@mui/icons-material/Group'
 import CommentIcon from '@mui/icons-material/Comment'
 import AttachmentIcon from '@mui/icons-material/Attachment'
 
+import { useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { Opacity } from '@mui/icons-material'
+
 function Card({ card }) {
   const shoudShowCardActions = () => {
     return !!card?.memberIds?.length || !!card?.comments?.length || !!card?.attachments?.length
   }
 
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: card._id,
+    data: { ... card }
+  })
+
+  const dndKitCardStyles = {
+    // touchAction: 'none', // Dung cho sensor default dang PointerSensor
+    /* Nếu sử dụng CSS.Transform thì sẽ bị lỗi dạng stretch (Kéo col này sang col khác bị co lại theo kích thước thay vì giữ nguyên) */
+    transform: CSS.Translate.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : undefined,
+    border: isDragging ? '1px solid #2ecc71' : undefined
+
+  }
+
   return (
-    <MuiCard sx={{
-      cursor: 'pointer',
-      boxShadow: '0px 1px 1px rgba(0, 0, 0, 0.2)',
-      overflow: 'unset'
-    }}>
+    <MuiCard
+      ref={setNodeRef}
+      style={dndKitCardStyles}
+      {...attributes}
+      {...listeners}
+
+      sx={{
+        cursor: 'pointer',
+        boxShadow: '0px 1px 1px rgba(0, 0, 0, 0.2)',
+        overflow: 'unset'
+      }}>
       {card?.cover &&
         <CardMedia
           sx={{ height: 140 }}
@@ -28,7 +53,7 @@ function Card({ card }) {
       <CardContent sx={{ p: 1.5, '&:last-child': { p: 1.5 } }}>
         <Typography> {card?.title} </Typography>
       </CardContent>
-      
+
       {shoudShowCardActions() &&
         <CardActions sx={{ p: '0 4px 8px 4px' }}>
           {!!card?.memberIds?.length && <Button startIcon={<GroupIcon />} size="small">{card?.memberIds?.length}</Button>}

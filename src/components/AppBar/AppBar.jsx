@@ -79,7 +79,7 @@ function AppBar() {
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
-                <SearchIcon sx={{ color: 'white' }} />
+                <SearchIcon sx={{ color: 'white', ml: '-2px' }} />
               </InputAdornment>
             ),
             endAdornment: (
